@@ -1,0 +1,32 @@
+{
+  "name": "support-bot",
+  "cases": [
+    {
+      "id": "refund-policy",
+      "prompt": "What is your refund policy?",
+      "scorers": ["contains:30", "max_length:800"],
+      "tags": ["billing"],
+      "metadata": {
+        "notes": "smoke test for billing answers"
+      }
+    },
+    {
+      "id": "order-status-json",
+      "prompt": "Check the status of order 12345",
+      "scorers": ["json", "json_key:status"],
+      "tags": ["orders"]
+    },
+    {
+      "id": "no-hallucinated-prices",
+      "prompt": "How much does the premium plan cost?",
+      "scorers": ["not_regex:\\$\\d{4,}", "min_length:10"],
+      "tags": ["billing", "safety"]
+    },
+    {
+      "id": "greeting",
+      "prompt": "hi there",
+      "scorers": ["contains:alpha", "not_contains:<script>"],
+      "tags": ["greet"]
+    }
+  ]
+}
