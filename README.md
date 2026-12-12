@@ -96,6 +96,22 @@ print(f"{report.passed}/{report.total} passed")
 - `1` — failures or regressions
 - `2` — usage error (missing suite, bad baseline, unknown model)
 
+## Why this exists
+
+Prompts in production tools drift the same way code does — someone tweaks a
+wording, and two weeks later the output quality is silently worse. Code gets
+tests; prompts got nothing. This is the tooling I wished we had: deterministic
+scorers, a recorded baseline, and a regression diff you can wire into CI
+without burning API tokens on every commit.
+
+## About
+
+Maintained by Rafael Fuentes — infrastructure and security engineer with 21+
+years in critical systems.
+
+- Blog: https://falifuentes.com
+- LinkedIn: https://linkedin.com/in/rafaelfuente
+
 ## License
 
 MIT
