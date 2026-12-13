@@ -16,15 +16,21 @@ MODELS = ("echo", "upper", "mock")
 
 def _mock_model(prompt: str) -> str:
     """Deterministic fake model so demos and tests need no API key."""
-    # rotate among a few canned responses derived from the prompt hash
+    words = set(prompt.lower().replace("?", " ").split())
+    if words & {"status", "order", "tracking"}:
+        return '{"status": "ok", "order_id": 12345, "eta": "3-5 days"}'
+    if words & {"refund", "returns", "policy"}:
+        return "The refund policy allows returns within 30 days of purchase."
+    if words & {"cost", "price", "pricing", "plan"}:
+        return "The premium plan is $49 per month and includes every feature."
+    if words & {"hi", "hello", "hey"}:
+        return "Hello! Thanks for reaching out. How can I help you today?"
+    # fall back to rotating canned responses derived from the prompt hash
     variants = [
-        "The refund policy allows returns within 30 days of purchase.",
-        "Sure! Here you go: {\"status\": \"ok\", \"answer\": 42}",
         "You can reach support at help@example.com. It usually takes 30 days.",
-        "Short answer: yes.",
+        "Short answer: yes, and help is one click away.",
     ]
-    idx = sum(prompt.encode("utf-8")) % len(variants)
-    return variants[idx]
+    return variants[sum(prompt.encode("utf-8")) % len(variants)]
 
 
 def _build_model(name: str):

@@ -25,7 +25,7 @@
     {
       "id": "greeting",
       "prompt": "hi there",
-      "scorers": ["contains:alpha", "not_contains:<script>"],
+      "scorers": ["contains:help", "not_contains:<script>"],
       "tags": ["greet"]
     }
   ]
