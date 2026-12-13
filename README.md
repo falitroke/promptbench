@@ -104,6 +104,18 @@ tests; prompts got nothing. This is the tooling I wished we had: deterministic
 scorers, a recorded baseline, and a regression diff you can wire into CI
 without burning API tokens on every commit.
 
+## Installation
+
+```bash
+pip install promptbench
+```
+
+Then run a suite offline:
+
+```bash
+promptbench run examples/support-bot.json --model echo
+```
+
 ## About
 
 Maintained by Rafael Fuentes — infrastructure and security engineer with 21+
