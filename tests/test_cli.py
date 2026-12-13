@@ -2,6 +2,9 @@
 
 import json
 
+import pytest
+
+from promptbench import __version__
 from promptbench.cli import main
 
 SUITE = {
@@ -84,3 +87,17 @@ def test_mock_model_deterministic(tmp_path, capsys):
     # deterministic: same prompt -> same canned response both runs
     main(["run", str(path), "--model", "mock"])
     capsys.readouterr()
+
+
+def test_cli_version(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
+
+
+def test_cli_help(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--help"])
+    assert exc.value.code == 0
+    assert "promptbench" in capsys.readouterr().out
