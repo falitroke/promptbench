@@ -1,8 +1,8 @@
 # PromptBench
 
 [![CI](https://github.com/falitroke/promptbench/actions/workflows/ci.yml/badge.svg)](https://github.com/falitroke/promptbench/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/promptbench)](https://pypi.org/project/promptbench/)
-[![Downloads](https://img.shields.io/pypi/dm/promptbench)](https://pypi.org/project/promptbench/)
+[![PyPI](https://img.shields.io/pypi/v/falit-promptbench)](https://pypi.org/project/falit-promptbench/)
+[![Downloads](https://img.shields.io/pypi/dm/falit-promptbench)](https://pypi.org/project/falit-promptbench/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Evaluate LLM prompts against JSON test suites with deterministic scorers
@@ -40,7 +40,7 @@ baseline comparison: pass rate 100% -> 67%
 ## Install
 
 ```bash
-pip install promptbench
+pip install falit-promptbench
 ```
 
 ## Writing a suite
@@ -112,7 +112,7 @@ without burning API tokens on every commit.
 ## Installation
 
 ```bash
-pip install promptbench
+pip install falit-promptbench
 ```
 
 Then run a suite offline:
