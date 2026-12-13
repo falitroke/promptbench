@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptbench"
+name = "falit-promptbench"
 version = "0.1.0"
 description = "Evaluate LLM prompts against test suites with deterministic scorers and regression tracking"
 readme = "README.md"
