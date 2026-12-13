@@ -1,5 +1,10 @@
 # PromptBench
 
+[![CI](https://github.com/falitroke/promptbench/actions/workflows/ci.yml/badge.svg)](https://github.com/falitroke/promptbench/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/promptbench)](https://pypi.org/project/promptbench/)
+[![Downloads](https://img.shields.io/pypi/dm/promptbench)](https://pypi.org/project/promptbench/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Evaluate LLM prompts against JSON test suites with deterministic scorers
 and regression tracking — no API required to get started.**
 
