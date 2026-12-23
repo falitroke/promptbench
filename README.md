@@ -109,17 +109,59 @@ tests; prompts got nothing. This is the tooling I wished we had: deterministic
 scorers, a recorded baseline, and a regression diff you can wire into CI
 without burning API tokens on every commit.
 
-## Installation
+## Walkthrough: Catching a prompt regression end-to-end
 
-```bash
-pip install falit-promptbench
-```
+Using the bundled [`examples/support-bot.json`](examples/support-bot.json) suite, you can run a complete baseline-and-regression check offline with no API key:
 
-Then run a suite offline:
+1. **Run the suite against the built-in `mock` model:**
 
-```bash
-promptbench run examples/support-bot.json --model echo
-```
+   ```bash
+   promptbench run examples/support-bot.json --model mock
+   ```
+
+   ```text
+   [PASS] refund-policy (0.0 ms)
+   [PASS] order-status-json (0.0 ms)
+   [PASS] no-hallucinated-prices (0.0 ms)
+   [PASS] greeting (0.0 ms)
+
+   support-bot: 4/4 passed (100%)
+   ```
+
+2. **Save that passing run as a baseline:**
+
+   ```bash
+   promptbench baseline examples/support-bot.json --model mock --out base.json
+   ```
+
+   ```text
+   baseline saved to base.json (4/4 passed)
+   ```
+
+3. **Compare future changes (or a weaker model/prompt) against `base.json`:**
+
+   ```bash
+   promptbench run examples/support-bot.json --model echo --baseline base.json
+   ```
+
+   ```text
+   [FAIL] refund-policy (0.0 ms)
+          - contains:30: missing '30'
+   [FAIL] order-status-json (0.0 ms)
+          - json: invalid JSON: Expecting value: line 1 column 1 (char 0)
+          - json_key:status: invalid JSON
+   [PASS] no-hallucinated-prices (0.0 ms)
+   [FAIL] greeting (0.0 ms)
+          - contains:help: missing 'help'
+
+   support-bot: 1/4 passed (25%)
+   baseline comparison: pass rate 100% -> 25%
+     REGRESSION refund-policy: pass -> fail
+     REGRESSION order-status-json: pass -> fail
+     REGRESSION greeting: pass -> fail
+   ```
+
+   PromptBench exits with status `1`, making it straightforward to fail a CI job on regressions. You can also filter a subset of cases with `--tag billing` or save the full per-case output with `--json report.json`.
 
 ## About
 
