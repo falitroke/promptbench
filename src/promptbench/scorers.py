@@ -12,6 +12,14 @@ Scorers are referenced from suite files by short names:
 - ``json_key:<key>``           response must be JSON containing key
 - ``max_length:<n>``           response no longer than n characters
 - ``min_length:<n>``           response at least n characters
+
+Custom scorers can be registered through the ``promptbench.scorers`` Python
+entry point group without modifying this package. A plugin scorer accepts
+``(case, response)`` and returns ``(passed_or_score, detail)``, where a
+``bool`` indicates pass/fail and a numeric score passes when ``score >= 1.0``.
+When referenced with an argument (``my_scorer:arg``), the entry point is
+called as a factory ``factory(arg)`` returning the ``(case, response)``
+callable.
 """
 
 from __future__ import annotations
@@ -19,9 +27,12 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from typing import Callable, Tuple
+from importlib.metadata import entry_points
+from typing import Any, Callable, Dict, Tuple
 
 from .cases import Case
+
+ENTRY_POINT_GROUP = "promptbench.scorers"
 
 
 @dataclass(frozen=True)
@@ -117,6 +128,56 @@ def _min_length(n: int) -> Callable[[Case, str], Tuple[bool, str]]:
 # ----------------------------------------------------------------- registry
 
 
+def _iter_entry_points(group: str):
+    eps = entry_points()
+    if hasattr(eps, "select"):
+        return eps.select(group=group)
+    return eps.get(group, ())
+
+
+def load_plugin_scorers() -> Dict[str, Any]:
+    """Discover custom scorers registered under ``promptbench.scorers``."""
+    plugins: Dict[str, Any] = {}
+    for ep in _iter_entry_points(ENTRY_POINT_GROUP):
+        if ep.name not in plugins:
+            plugins[ep.name] = ep.load()
+    return plugins
+
+
+def _normalize_result(spec: str, result: Any) -> Tuple[bool, str]:
+    if not isinstance(result, tuple) or len(result) != 2:
+        raise TypeError(
+            f"plugin scorer {spec!r} must return a (score_or_bool, detail) 2-tuple"
+        )
+    raw_score, detail = result
+    if isinstance(raw_score, bool):
+        passed = raw_score
+    elif isinstance(raw_score, (int, float)):
+        passed = float(raw_score) >= 1.0
+    else:
+        raise TypeError(
+            f"plugin scorer {spec!r} score must be a bool or number, got {type(raw_score).__name__}"
+        )
+    return passed, "" if detail is None else str(detail)
+
+
+def _adapt_plugin_scorer(
+    spec: str,
+    target: Any,
+    arg: str,
+) -> Callable[[Case, str], Tuple[bool, str]]:
+    if not callable(target):
+        raise TypeError(f"plugin scorer {spec!r} entry point is not callable")
+    fn = target(arg) if arg else target
+    if not callable(fn):
+        raise TypeError(f"plugin scorer {spec!r} factory did not return a callable")
+
+    def scorer(case: Case, response: str) -> Tuple[bool, str]:
+        return _normalize_result(spec, fn(case, response))
+
+    return scorer
+
+
 def _parse_arg(spec: str) -> str:
     _, _, arg = spec.partition(":")
     return arg
@@ -143,6 +204,9 @@ def resolve_scorer(spec: str) -> Scorer:
         return Scorer(spec, _max_length(int(arg)))
     if kind == "min_length" and arg.isdigit():
         return Scorer(spec, _min_length(int(arg)))
+    plugins = load_plugin_scorers()
+    if kind in plugins:
+        return Scorer(spec, _adapt_plugin_scorer(spec, plugins[kind], arg))
     raise ValueError(f"unknown scorer {spec!r}")
 
 
