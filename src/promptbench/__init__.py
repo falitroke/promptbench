@@ -1,6 +1,6 @@
 """PromptBench: prompt evaluation harness with deterministic scorers."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .cases import Case, Suite, load_suite
 from .scorers import Scorer, resolve_scorer, score_case

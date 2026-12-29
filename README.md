@@ -69,6 +69,11 @@ Available scorers: `contains:<text>`, `not_contains:<text>`, `exact:<text>`,
 `regex:<pattern>`, `not_regex:<pattern>`, `json`, `json_key:<key>`,
 `max_length:<n>`, `min_length:<n>`.
 
+Need your own? Register a custom scorer through the `promptbench.scorers`
+entry point group and reference it by name in any suite — no patching
+required. Parameterised scorers work too: `my_scorer:arg` calls your entry
+point as `factory(arg)`.
+
 ## Usage
 
 ```bash
