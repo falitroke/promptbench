@@ -72,3 +72,97 @@ def test_score_case_aggregates():
 
     results = score_case(case, "nope but a very long response indeed")
     assert any(not r["passed"] for r in results)
+
+
+class _FakeEntryPoint:
+    def __init__(self, name, obj):
+        self.name = name
+        self._obj = obj
+
+    def load(self):
+        return self._obj
+
+
+class _FakeEntryPoints:
+    def __init__(self, mapping):
+        self._mapping = mapping
+
+    def select(self, group):
+        return list(self._mapping.get(group, ()))
+
+
+def test_entry_point_scorer_bool_and_numeric(monkeypatch):
+    import promptbench.scorers as scorers_mod
+
+    def starts_with_ok(case, response):
+        ok = response.startswith("OK")
+        return ok, "" if ok else "must start with OK"
+
+    def ratio_score(case, response):
+        return (1.0, "exact match") if response == "perfect" else (0.5, "partial match")
+
+    monkeypatch.setattr(
+        scorers_mod,
+        "entry_points",
+        lambda: _FakeEntryPoints(
+            {
+                scorers_mod.ENTRY_POINT_GROUP: [
+                    _FakeEntryPoint("starts_ok", starts_with_ok),
+                    _FakeEntryPoint("ratio", ratio_score),
+                ]
+            }
+        ),
+    )
+
+    assert check("starts_ok", "OK: done") == (True, "")
+    assert check("starts_ok", "NOPE") == (False, "must start with OK")
+    assert check("ratio", "perfect") == (True, "exact match")
+    assert check("ratio", "almost") == (False, "partial match")
+
+
+def test_entry_point_scorer_factory_with_arg(monkeypatch):
+    import promptbench.scorers as scorers_mod
+
+    def has_word_factory(word):
+        def scorer(case, response):
+            ok = word in response.split()
+            return (1.0, "") if ok else (0.0, f"missing word {word!r}")
+
+        return scorer
+
+    monkeypatch.setattr(
+        scorers_mod,
+        "entry_points",
+        lambda: _FakeEntryPoints(
+            {
+                scorers_mod.ENTRY_POINT_GROUP: [
+                    _FakeEntryPoint("has_word", has_word_factory),
+                ]
+            }
+        ),
+    )
+
+    assert check("has_word:hello", "hello world") == (True, "")
+    assert check("has_word:hello", "helloworld") == (False, "missing word 'hello'")
+
+
+def test_entry_point_scorer_invalid_return_raises(monkeypatch):
+    import promptbench.scorers as scorers_mod
+
+    monkeypatch.setattr(
+        scorers_mod,
+        "entry_points",
+        lambda: _FakeEntryPoints(
+            {
+                scorers_mod.ENTRY_POINT_GROUP: [
+                    _FakeEntryPoint("bad_tuple", lambda c, r: "oops"),
+                    _FakeEntryPoint("bad_score", lambda c, r: ("high", "nope")),
+                ]
+            }
+        ),
+    )
+
+    with pytest.raises(TypeError, match="2-tuple"):
+        check("bad_tuple", "x")
+    with pytest.raises(TypeError, match="bool or number"):
+        check("bad_score", "x")
